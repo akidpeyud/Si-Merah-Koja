@@ -80,19 +80,19 @@ class UsersTableSeeder extends Seeder
                 'password'      => 'Damkar123',
             ],
 
-            // ---------- OPERATOR (KEUANGAN) ----------
+            // ---------- SEKRETARIAT ----------
             [
                 'nama_lengkap'  => 'Diky Sucipto',
                 'email'         => 'likemongkey@gmail.com',
                 'nomor_pegawai' => '198901292024211007',
-                'role'          => 'Operator',
+                'role'          => 'Sekretariat',
                 'password'      => 'Damkar113',
             ],
             [
                 'nama_lengkap'  => 'Diky Sucipto',
                 'email'         => 'perencanaandamkarkotajambi@gmail.com',
-                'nomor_pegawai' => '198901292024211007',
-                'role'          => 'Operator',
+                'nomor_pegawai' => '198901292024211007-2', // sesuaikan dengan opsi yang Anda pilih
+                'role'          => 'Sekretariat',
                 'password'      => 'Damkar113',
             ],
 
