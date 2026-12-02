@@ -57,14 +57,14 @@ class UsersTableSeeder extends Seeder
         $users = [
             // ---------- SUPER USER ----------
             [
-                'nama_lengkap'  => 'Bapak Kepala Dinas Damkartan Kota Jambi',
+                'nama_lengkap'  => 'Bapak Mustari Affandi, A.P., M.E.',
                 'email'         => 'mustari.affandi@gmail.com',
                 'nomor_pegawai' => '197508161993111001',
                 'role'          => 'Super User',
                 'password'      => 'Damkar113',
             ],
             [
-                'nama_lengkap'  => 'Bapak Sekretaris Damkartan Kota Jambi',
+                'nama_lengkap'  => 'Bapak Kiki, S.T.',
                 'email'         => 'kiki1381minarno@gmail.com',
                 'nomor_pegawai' => '198110132008011002',
                 'role'          => 'Super User',
