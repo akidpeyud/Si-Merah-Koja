@@ -7,8 +7,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use App\Models\User;
-use Spatie\Permission\Models\Role; 
-use Spatie\Permission\Models\Permission; 
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\Models\Permission;
 
 class UsersTableSeeder extends Seeder
 {
@@ -23,162 +23,138 @@ class UsersTableSeeder extends Seeder
         DB::table('redkar_registrations')->truncate();
         DB::table('pemohons')->truncate();
 
-        // Bersihkan cache spatie permission (Sangat disarankan saat seeding)
+        // Bersihkan cache spatie permission
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
         Schema::enableForeignKeyConstraints();
 
+        // ========================================================
+        // 1. BUAT ROLE & PERMISSION (SPATIE)
+        // ========================================================
+        $roleNames = ['Super User', 'Sapra', 'Damtan', 'Pencegahan', 'Sekretariat', 'Operator'];
+        $roles = [];
+        foreach ($roleNames as $name) {
+            $roles[$name] = Role::firstOrCreate(['name' => $name]);
+        }
 
-        // ========================================================
-        // 1. SEEDER AKUN INTERNAL (PEGAWAI/ADMIN)
-        // ========================================================
-        DB::table('users')->insert([
-            [
-                'id' => 1,
-                'nama_lengkap' => 'Andika Dwi Putra',
-                'email' => 'dwiputdika@gmail.com',
-                'nomor_pegawai' => '23112021',
-                'role' => 'Super User', 
-                'email_verified_at' => null,
-                'password' => Hash::make('Damkar123'),
-                'remember_token' => null,
-                'created_at' => '2026-09-03 00:13:52',
-                'updated_at' => '2026-09-07 18:33:45',
-            ],
-            [
-                'id' => 2,
-                'nama_lengkap' => 'Dhimas Zaky Abiyyu',
-                'email' => 'dhimaszaky102005@gmail.com',
-                'nomor_pegawai' => '23112018',
-                'role' => 'Sapra', 
-                'email_verified_at' => null,
-                'password' => Hash::make('Damkar123'),
-                'remember_token' => null,
-                'created_at' => '2026-09-04 09:40:30',
-                'updated_at' => '2026-09-07 18:38:31',
-            ],
-            [
-                'id' => 3,
-                'nama_lengkap' => 'Ananda Gita April',
-                'email' => 'siipooke@gmail.com',
-                'nomor_pegawai' => '23112017',
-                'role' => 'Sekretariat', 
-                'email_verified_at' => null,
-                'password' => Hash::make('Damkar123'),
-                'remember_token' => null,
-                'created_at' => '2026-09-06 20:59:14',
-                'updated_at' => '2026-09-06 20:59:14',
-            ],
-            [
-                'id' => 4,
-                'nama_lengkap' => 'M. Suwanda',
-                'email' => 'mebius3105@gmail.com',
-                'nomor_pegawai' => '23111006',
-                'role' => 'Damtan', 
-                'email_verified_at' => null,
-                'password' => Hash::make('Damkar123'),
-                'remember_token' => null,
-                'created_at' => '2026-09-06 20:59:54',
-                'updated_at' => '2026-09-07 18:38:31',
-            ],
-            [
-                'id' => 5,
-                'nama_lengkap' => 'M Ariffan Hidayah',
-                'email' => 'erikpramana68@gmail.com',
-                'nomor_pegawai' => '23112007',
-                'role' => 'Pencegahan', 
-                'email_verified_at' => null,
-                'password' => Hash::make('Damkar123'),
-                'remember_token' => null,
-                'created_at' => '2026-09-06 21:03:09',
-                'updated_at' => '2026-09-07 18:38:31',
-            ],
-            [
-                'id' => 6,
-                'nama_lengkap' => 'Natasha Romanoff',
-                'email' => 'adingbing11@gmail.com',
-                'nomor_pegawai' => '231120xx',
-                'role' => 'Operator', 
-                'email_verified_at' => null,
-                'password' => Hash::make('Damkar123'),
-                'remember_token' => null,
-                'created_at' => '2026-09-06 23:12:02',
-                'updated_at' => '2026-09-07 18:38:31',
-            ],
-            [
-                'id' => 7,
-                'nama_lengkap' => 'Operator Berita',
-                'email' => 'berita.damkar@gmail.com',
-                'nomor_pegawai' => '23113001',
-                'role' => 'Operator', 
-                'email_verified_at' => null,
-                'password' => Hash::make('Damkar123'),
-                'remember_token' => null,
-                'created_at' => '2026-09-06 23:35:56',
-                'updated_at' => '2026-09-06 23:35:56',
-            ],
-        ]);
-
-        // ========================================================
-        // TAMBAHAN SPATIE: 1. BUAT ROLE DULU DI DATABASE
-        // ========================================================
-        $roleSuperUser  = Role::firstOrCreate(['name' => 'Super User']);
-        $roleSapra      = Role::firstOrCreate(['name' => 'Sapra']);
-        $roleDamtan     = Role::firstOrCreate(['name' => 'Damtan']);
-        $rolePencegahan = Role::firstOrCreate(['name' => 'Pencegahan']);
-        $roleSekretariat= Role::firstOrCreate(['name' => 'Sekretariat']);
-        $roleOperator   = Role::firstOrCreate(['name' => 'Operator']);
-
-        // ========================================================
-        // TAMBAHAN SPATIE: 1.5 BUAT PERMISSION UNTUK DATA ASN
-        // ========================================================
-        $asnPermissions = [
-            'asn-list',
-            'asn-create',
-            'asn-edit',
-            'asn-delete'
-        ];
-
+        $asnPermissions = ['asn-list', 'asn-create', 'asn-edit', 'asn-delete'];
         foreach ($asnPermissions as $permission) {
             Permission::firstOrCreate(['name' => $permission]);
         }
 
-        // 1. Assign full CRUD permission ke role Super User & Sekretariat
-        $roleSuperUser->givePermissionTo($asnPermissions);
-        $roleSekretariat->givePermissionTo($asnPermissions);
+        // Full CRUD: Super User & Sekretariat
+        $roles['Super User']->givePermissionTo($asnPermissions);
+        $roles['Sekretariat']->givePermissionTo($asnPermissions);
 
-        // 2. Assign HANYA list (Read Only) ke role lainnya
-        $roleSapra->givePermissionTo('asn-list');
-        $roleDamtan->givePermissionTo('asn-list');
-        $rolePencegahan->givePermissionTo('asn-list');
-        $roleOperator->givePermissionTo('asn-list');
-
+        // Read only: role lainnya
+        foreach (['Sapra', 'Damtan', 'Pencegahan', 'Operator'] as $r) {
+            $roles[$r]->givePermissionTo('asn-list');
+        }
 
         // ========================================================
-        // TAMBAHAN SPATIE: 2. ASSIGN ROLE KE MASING-MASING USER
+        // 2. SEEDER AKUN INTERNAL (PEGAWAI/ADMIN)
         // ========================================================
-        User::find(1)->assignRole('Super User'); 
-        User::find(2)->assignRole('Sapra');      
-        User::find(3)->assignRole('Sekretariat'); 
-        User::find(4)->assignRole('Damtan');     
-        User::find(5)->assignRole('Pencegahan'); 
-        User::find(6)->assignRole('Operator');   
-        User::find(7)->assignRole('Operator');   
-
-        // ========================================================
-        // 3. SEEDER AKUN PEMOHON PUBLIK
-        // ========================================================
-        DB::table('pemohons')->insert([
+        $users = [
+            // ---------- SUPER USER ----------
             [
-                'nik'          => '1571234567890002', 
-                'nama_lengkap' => 'Natasha Romanoff', 
-                'email'        => 'natasha@gmail.com',
-                'no_whatsapp'  => '081234567890',
-                'password'     => Hash::make('password123'), 
-                'role'         => 'pemohon', 
-                'created_at'   => now(),
-                'updated_at'   => now(),
-            ]
-        ]);
+                'nama_lengkap'  => 'Bapak Kepala Dinas Damkartan Kota Jambi',
+                'email'         => 'mustari.affandi@gmail.com',
+                'nomor_pegawai' => '197508161993111001',
+                'role'          => 'Super User',
+                'password'      => 'Damkar113',
+            ],
+            [
+                'nama_lengkap'  => 'Bapak Sekretaris Damkartan Kota Jambi',
+                'email'         => 'kiki1381minarno@gmail.com',
+                'nomor_pegawai' => '198110132008011002',
+                'role'          => 'Super User',
+                'password'      => 'Damkar113',
+            ],
+
+            // ---------- SAPRA ----------
+            [
+                'nama_lengkap'  => 'Robby Pradiansyah',
+                'email'         => 'robbypradi@gmail.com',
+                'nomor_pegawai' => '199506142024211001',
+                'role'          => 'Sapra',
+                'password'      => 'Damkar123',
+            ],
+
+            // ---------- OPERATOR (KEUANGAN) ----------
+            [
+                'nama_lengkap'  => 'Diky Sucipto',
+                'email'         => 'likemongkey@gmail.com',
+                'nomor_pegawai' => '198901292024211007',
+                'role'          => 'Operator',
+                'password'      => 'Damkar113',
+            ],
+            [
+                'nama_lengkap'  => 'Diky Sucipto',
+                'email'         => 'perencanaandamkarkotajambi@gmail.com',
+                'nomor_pegawai' => '198901292024211007',
+                'role'          => 'Operator',
+                'password'      => 'Damkar113',
+            ],
+
+            // ---------- DAMTAN ----------
+            [
+                'nama_lengkap'  => 'Rinaldo.SH',
+                'email'         => 'mdodystyawan44@gmail.com',
+                'nomor_pegawai' => '198103072025211003',
+                'role'          => 'Damtan',
+                'password'      => 'Pemadam 113#',
+            ],
+            [
+                'nama_lengkap'  => 'Mira Mulyana',
+                'email'         => 'srikurnia900@gmail.com',
+                'nomor_pegawai' => '198302112024212014',
+                'role'          => 'Damtan',
+                'password'      => 'Pemadam 113#',
+            ],
+
+            // ---------- PENCEGAHAN ----------
+            [
+                'nama_lengkap'  => 'Teguh Fahrianto',
+                'email'         => 'teguhfahriantoekinerja@gmail.com',
+                'nomor_pegawai' => '199410222024211009',
+                'role'          => 'Pencegahan',
+                'password'      => 'Pencegahan113',
+            ],
+            [
+                'nama_lengkap'  => 'Dian Ariansyah',
+                'email'         => 'diananalisdamkarjambi@gmail.com',
+                'nomor_pegawai' => '198811222024211002',
+                'role'          => 'Pencegahan',
+                'password'      => 'diananalisdamkarjambi',
+            ],
+            [
+                'nama_lengkap'  => 'Muhamad Yusuf Khanafi',
+                'email'         => 'muhamadyusufkhanafi1@gmail.com',
+                'nomor_pegawai' => '199806282024211002',
+                'role'          => 'Pencegahan',
+                'password'      => '#Simerahkoja',
+            ],
+            [
+                'nama_lengkap'  => 'Dwi Anggraini',
+                'email'         => 'dwianggr05@gmail.com',
+                'nomor_pegawai' => '199701052024212004',
+                'role'          => 'Pencegahan',
+                'password'      => 'Pencegahan113',
+            ],
+        ];
+
+        foreach ($users as $data) {
+            $user = User::create([
+                'nama_lengkap'      => $data['nama_lengkap'],
+                'email'             => $data['email'],
+                'nomor_pegawai'     => $data['nomor_pegawai'],
+                'role'              => $data['role'],
+                'email_verified_at' => null,
+                'password'          => Hash::make($data['password']),
+                'remember_token'    => null,
+            ]);
+
+            $user->assignRole($data['role']);
+        }
     }
 }
